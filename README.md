@@ -33,3 +33,7 @@ Visit http://localhost:8000. Choose **Fill account details**, then **Open sample
 Source identity and clinic service structure: [ELR public website](https://elrpolycliniccom.vercel.app/). Public clinic hours are presented as planning bounds, not guaranteed doctor availability. Verify actual hours with the clinic.
 
 See [DESIGN.md](DESIGN.md) and [GUIDE.md](GUIDE.md).
+
+## Manual cash receipt
+
+Open **Billing → Manual billing** to enter invoice number, date, billed-to name, line descriptions, unit prices (INR), quantities and optional clinic contacts/address, then generate the branded A4 cash receipt and Print / Save as PDF. Amounts are calculated in integer paise. Drafts are in memory only and separate from the illustrative visit ledger; no actual patient data should be used on the public sample. The isolated clinic logo asset comes from the owner-supplied reference; no original invoice or patient details are included.
