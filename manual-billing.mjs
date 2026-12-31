@@ -77,10 +77,10 @@ const el = (tag, text, cls) => {
 };
 function logo(cls) {
   const image = el('img', null, cls);
-  image.src = './receipt-logo.png';
+  image.src = './elr-logo.svg';
   image.alt = 'ELR Polyclinic';
-  image.width = 594;
-  image.height = 231;
+  image.width = 744;
+  image.height = 288;
   return image;
 }
 export function buildReceipt(receipt) {
@@ -130,7 +130,7 @@ export function clearManualReceiptPrint() {
 }
 export function manualBillingMarkup() {
   return `<article class="card section mb-card" id="manual-billing">
-    <div class="mb-banner"><div><p class="eyebrow">RECEIPT &amp; BILLING</p><h2>Manual billing</h2><p>Enter the invoice details and payment method. Quantities and prices calculate the line amounts and total.</p></div><img src="./receipt-logo.png" alt="ELR Polyclinic" width="150"></div>
+    <div class="mb-banner"><div><p class="eyebrow">RECEIPT &amp; BILLING</p><h2>Manual billing</h2><p>Enter the invoice details and payment method. Quantities and prices calculate the line amounts and total.</p></div><img src="./elr-logo.svg" alt="ELR Polyclinic" width="150"></div>
     <p class="small muted">Use sample values in this public workspace. Receipt drafts stay in this page only; nothing is saved or uploaded. Generate a receipt, download the PDF or open the print dialog. Patient phone is optional for printing and required for WhatsApp sharing.</p>
     <form id="mb-form" autocomplete="off" novalidate>
       <h3>Receipt details</h3>

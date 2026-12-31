@@ -1,5 +1,5 @@
 import * as M from './model.js';
-import { manualBillingMarkup, mountManualBilling, clearManualReceiptPrint } from './manual-billing.mjs?v=20270101-manual-receipt-payment-share';
+import { manualBillingMarkup, mountManualBilling, clearManualReceiptPrint } from './manual-billing.mjs?v=20270101-manual-receipt-payment-share-website-brand';
 const $=id=>document.getElementById(id);
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=x=>'₹'+(x/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
