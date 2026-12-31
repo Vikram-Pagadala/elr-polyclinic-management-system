@@ -12,3 +12,6 @@
 10. Choose **Staff & payroll** in navigation and again in its card to open employee, leave, shifts and illustrative salary drafts.
 11. In **Settings**, choose a generic WhatsApp draft; never add patient or staff information. To reset clinic records, click **Reset clinic sample records** and confirm. Staff sample state is separate.
 12. Top-right **System / Light / Dark** toggles appearance. **Ctrl/Cmd+K** opens screen search. **Sign out** closes the sample session without deleting local records.
+
+## Reports & exports
+Open **Reports & exports**, select Appointments, Billing, Labs & referrals or Follow-ups, choose the inclusive date range (optional), status or search; select **Apply filters**. **Reset filters** restores all sample records in the first report. **Download CSV** and **Print / Save as PDF** use the displayed matching report only. Invoice amounts are integer INR paise in CSV, displayed as ₹; billing dates are the invoice visit date, not payment dates. Existing appointment snapshot CSV is unchanged. No real records should be entered.
