@@ -70,7 +70,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
 case 'status':{const [k,s]=id.split('|');if(['Cancelled','No-show'].includes(s)&&!confirm('Mark sample appointment '+s.toLowerCase()+'?'))return;save(M.transition(state,k,s));break}
 case 'lab-next':save(M.advanceLab(state,id));break;
 case 'follow-done':save(M.finishFollow(state,id));break;
-case 'patient-view':navigate('appointments');filter=id;render();break;
+case 'patient-view':{const p=M.PATIENTS.find(x=>x.id===id);if(!p)throw Error('Sample record not found.');$('patient-history-title').textContent=p.label+' · visit history';const visits=state.appointments.filter(a=>a.patient===id).sort((a,b)=>b.date.localeCompare(a.date)||b.start.localeCompare(a.start));$('patient-history').innerHTML=visits.map(a=>'<article class="card">'+title(a.service)+small(a.date+' · '+a.start+' · '+provider(a.provider))+badge(a.status)+'</article>').join('')||empty;$('patient-dialog').showModal();break}
 case 'reset':if(confirm('Reset clinic sample records only? Staff records are separate.'))reset();break;
 case 'open-guide':openGuide();break;
 case 'export':download();break;
@@ -81,6 +81,7 @@ let step=0;
 function tourRender(){const [name,body,route]=steps[step];$('tour-title').textContent=name;$('tour-body').innerHTML='<p class="muted">Step '+(step+1)+' of '+steps.length+'</p><p>'+e(body)+'</p><div class="tour-hint"><b>Where to click</b><p>Navigation → '+e(names[route][1])+'</p><button type="button" id="tour-go">Open this screen →</button></div>';$('tour-prev').disabled=step===0;$('tour-next').textContent=step===steps.length-1?'Finish ✓':'Next →';$('tour-go').addEventListener('click',()=>{navigate(route);$('tour').close()})}
 function openGuide(){step=0;tourRender();if(!$('tour').open)$('tour').showModal()}
 $('guide').addEventListener('click',openGuide);$('tour-close').addEventListener('click',()=>$('tour').close());$('tour').addEventListener('close',()=>{try{localStorage.setItem('elr-guide-seen','1')}catch{};$('guide').focus()});$('tour-prev').addEventListener('click',()=>{step--;tourRender()});$('tour-next').addEventListener('click',()=>{if(step===steps.length-1)$('tour').close();else{step++;tourRender()}});
+$('patient-close').addEventListener('click',()=>$('patient-dialog').close());
 function search(){if(!signed)return;if(!$('search-dialog').open)$('search-dialog').showModal();$('search-text').value='';searchList();$('search-text').focus()}
 function searchList(){const q=$('search-text').value.toLowerCase();$('search-results').innerHTML=Object.entries(names).filter(([,v])=>v.join(' ').toLowerCase().includes(q)).map(([k,v])=>'<button data-nav="'+k+'">'+e(v[1])+' →</button>').join('')||empty}
 $('search').addEventListener('click',search);$('search-close').addEventListener('click',()=>$('search-dialog').close());$('search-text').addEventListener('input',searchList);document.addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k'){ev.preventDefault();search()}});
