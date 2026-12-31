@@ -61,3 +61,7 @@ html[data-theme] body :is(.wf-dialog,.wf-launch,.wf-mount){--wf-bg:var(--bg);--w
 @media(max-width:1023px){.landing{gap:16px;max-width:740px}.welcome{padding:30px}.top .brand-subtitle{display:none}}
 @media(max-width:767px){.top{padding:6px 9px;gap:6px}.top .brand{flex:1 1 112px;gap:0}.top .brand-logo{padding:5px 7px}.top .brand img{width:103px}.top-tools{gap:4px}.top-tools button{padding:6px 8px;font-size:12px;min-height:44px}.landing{padding:12px;gap:14px}.welcome{padding:23px;border-radius:21px}.landing .welcome h1{font-size:clamp(2rem,9vw,2.6rem)}.welcome>p:not(.eyebrow){font-size:1rem}.login-card{padding:23px;border-radius:21px}.card,.report-kit,dialog{border-radius:20px}.hero-card{padding:22px;border-radius:21px}.mb-banner img{width:98px}.mb-banner{padding:17px}.mb-paper{border-radius:3px}#sidebar{border-right:0;border-top:1px solid var(--line);background:var(--card)}}
 @media print{body.mb-printing .mb-paper{box-shadow:none;border-radius:0}}
+
+/* The actual website wordmark makes the header 87px tall. Match the sticky navigation offset. */
+:root{--top:88px;scroll-padding-top:calc(var(--top) + 8px)}
+@media(max-width:767px){:root{--top:67px}}
