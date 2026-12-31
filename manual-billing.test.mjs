@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parsePrice,parseQty,lineAmount,receiptFrom,formatINR,buildReceipt,manualBillingMarkup} from './manual-billing.mjs';
+import {parsePrice,parseQty,lineAmount,receiptFrom,formatINR,buildReceipt,manualBillingMarkup,CLINIC_CONTACT,PAYMENT_METHODS} from './manual-billing.mjs';
 import {readFileSync} from 'node:fs';
 const sample = () => ({
- invoice:'000042',date:'2027-01-01',billedTo:'Sample Customer',phone1:'',phone2:'',address:'',
+ invoice:'000042',date:'2027-01-01',billedTo:'Sample Customer',paymentMethod:'Cash',phone1:'',phone2:'',address:'',
  items:[{description:'Sample service A',price:'1000',qty:'1'},{description:'Sample service B',price:'1000.00',qty:'2'},{description:'Sample product C',price:'750',qty:'3'}]
 });
 test('manual receipt preserves leading zeros, exact INR amounts and row totals',()=>{
@@ -55,16 +55,35 @@ test('receipt rendering uses text nodes for user-provided values; no injected HT
   assert.ok(nodes.some(n=>n.textContent==='₹0.30'));
   assert.ok(nodes.some(n=>n.textContent==='Invoice : 000042'));
   assert.ok(nodes.some(n=>n.textContent==='Date: 01/01/2027'));
+  assert.ok(nodes.some(n=>n.textContent==='Payment: Cash'));
+  for(const mode of ['UPI','Card']){const values=walk(buildReceipt(receiptFrom({...sample(),paymentMethod:mode})));assert.ok(values.some(n=>n.textContent==='Payment Receipt'));assert.ok(values.some(n=>n.textContent==='Payment: '+mode));}
  } finally {globalThis.document=old;}
 });
 test('UI keeps receipt editor separate from saved sample visit ledger and scopes printing',()=>{
  const markup=manualBillingMarkup();
- for(const name of ['invoice','date','billedTo','phone1','phone2','address'])assert.match(markup,new RegExp('name="'+name+'"'));
+ for(const name of ['invoice','date','billedTo','paymentMethod','phone1','phone2','address'])assert.match(markup,new RegExp('name="'+name+'"'));
  assert.doesNotMatch(markup,/name="(?:invoice|billedTo|date)"[^>]*value=/);
- assert.match(markup,/Generate cash receipt/);assert.match(markup,/Print \/ Save as PDF/);
+ assert.match(markup,/Generate receipt/);assert.match(markup,/Print \/ Save as PDF/);
  const js=readFileSync(new URL('./app.js',import.meta.url),'utf8');
  assert.match(js,/manualBillingMarkup\(\)\+card\('Create sample invoice'/);assert.match(js,/mountManualBilling\(/);
  assert.match(js,/clearManualReceiptPrint\(\);if\(current==='billing'\)\$\('view'\)\.replaceChildren/);
  const css=readFileSync(new URL('./manual-billing.css',import.meta.url),'utf8');
  assert.match(css,/@page mb-receipt\{size:A4 portrait/);assert.match(css,/body\.mb-printing>\*:not\(#mb-print-receipt\)\{display:none!important\}/);
+});
+
+test('all approved payment methods are accepted and mode is mandatory',()=>{
+ assert.deepEqual(PAYMENT_METHODS,['Cash','UPI','Card']);
+ for(const method of PAYMENT_METHODS)assert.equal(receiptFrom({...sample(),paymentMethod:method}).paymentMethod,method);
+ for(const method of [undefined,'','Cheque','cash','<script>'])assert.throws(()=>receiptFrom({...sample(),paymentMethod:method}),/payment method/);
+});
+test('verified clinic footer defaults are rendered as editable fields',()=>{
+ const markup=manualBillingMarkup();
+ assert.equal(CLINIC_CONTACT.phone1,'+91-964 964 7944');
+ assert.equal(CLINIC_CONTACT.phone2,'+91-9966 214 794');
+ assert.ok(CLINIC_CONTACT.address.includes('Prasadampadu, Vijayawada - 521108'));
+ assert.ok(markup.includes('value="'+CLINIC_CONTACT.phone1+'"'));
+ assert.ok(markup.includes('value="'+CLINIC_CONTACT.phone2+'"'));
+ assert.ok(markup.includes(CLINIC_CONTACT.address+'</textarea>'));
+ assert.ok(!markup.includes('readonly'));
+ assert.equal(receiptFrom({...sample(),...CLINIC_CONTACT,phone1:'Edited clinic number'}).phone1,'Edited clinic number');
 });

@@ -1,6 +1,12 @@
 import {dateOK} from './model.js';
 
 const MAX_LINES = 50;
+export const CLINIC_CONTACT = Object.freeze({
+  phone1: '+91-964 964 7944',
+  phone2: '+91-9966 214 794',
+  address: 'D.No. 10-68, Ballemvari St., Near Alankar Bakery,\nPrasadampadu, Vijayawada - 521108'
+});
+export const PAYMENT_METHODS = Object.freeze(['Cash','UPI','Card']);
 const MAX_PRICE = 100_000_000; // paise; ₹10,00,000 per item
 const MAX_TOTAL = 10_000_000_000; // paise; ₹10,00,00,000
 const requiredText = (value, name, max) => {
@@ -31,6 +37,7 @@ export function receiptFrom(input) {
   const invoice = requiredText(input.invoice, 'invoice number', 40);
   const billedTo = requiredText(input.billedTo, 'billed-to name', 120);
   if (!dateOK(input.date)) throw new Error('Select a valid receipt date.');
+  if (!PAYMENT_METHODS.includes(input.paymentMethod)) throw new Error('Select Cash, UPI or Card as the payment method.');
   if (!Array.isArray(input.items) || !input.items.length || input.items.length > MAX_LINES) throw new Error('Enter between 1 and 50 line items.');
   let total = 0;
   const items = input.items.map((item, i) => {
@@ -43,7 +50,7 @@ export function receiptFrom(input) {
       return {description, price, qty, amount};
     } catch (error) { throw new Error('Item ' + (i + 1) + ': ' + error.message); }
   });
-  return {invoice, billedTo, date: input.date, phone1: optionalText(input.phone1, 'phone number', 40), phone2: optionalText(input.phone2, 'second phone number', 40), address: optionalText(input.address, 'clinic address', 250), items, total};
+  return {invoice, billedTo, date: input.date, paymentMethod: input.paymentMethod, phone1: optionalText(input.phone1, 'phone number', 40), phone2: optionalText(input.phone2, 'second phone number', 40), address: optionalText(input.address, 'clinic address', 250), items, total};
 }
 const el = (tag, text, cls) => {
   const node = document.createElement(tag);
@@ -60,14 +67,14 @@ function logo(cls) {
   return image;
 }
 export function buildReceipt(receipt) {
-  const paper = el('article', null, 'mb-paper'); paper.setAttribute('aria-label', 'Cash receipt');
+  const paper = el('article', null, 'mb-paper'); paper.setAttribute('aria-label', receipt.paymentMethod === 'Cash' ? 'Cash receipt' : 'Payment receipt');
   const header = el('header', null, 'mb-receipt-head');
-  header.append(logo('mb-logo'), el('h2', 'Cash Receipt'));
+  header.append(logo('mb-logo'), el('h2', receipt.paymentMethod === 'Cash' ? 'Cash Receipt' : 'Payment Receipt'));
   const meta = el('div', null, 'mb-receipt-meta');
   const who = el('div'); who.append(el('strong', 'BILLED TO: '), el('span', receipt.billedTo));
   const details = el('div', null, 'mb-receipt-details');
   const date = receipt.date.split('-').reverse().join('/');
-  details.append(el('div', 'Invoice : ' + receipt.invoice), el('div', 'Date: ' + date));
+  details.append(el('div', 'Invoice : ' + receipt.invoice), el('div', 'Date: ' + date), el('div', 'Payment: ' + receipt.paymentMethod));
   meta.append(who, details);
   const table = el('table', null, 'mb-receipt-table');
   const columns = el('colgroup');
@@ -106,7 +113,7 @@ export function clearManualReceiptPrint() {
 }
 export function manualBillingMarkup() {
   return `<article class="card section mb-card" id="manual-billing">
-    <div class="mb-banner"><div><p class="eyebrow">CASH RECEIPT</p><h2>Manual billing</h2><p>Enter every field yourself. Quantities and prices calculate the line amounts and total.</p></div><img src="./receipt-logo.png" alt="ELR Polyclinic" width="150"></div>
+    <div class="mb-banner"><div><p class="eyebrow">RECEIPT &amp; BILLING</p><h2>Manual billing</h2><p>Enter the invoice details and payment method. Quantities and prices calculate the line amounts and total.</p></div><img src="./receipt-logo.png" alt="ELR Polyclinic" width="150"></div>
     <p class="small muted">Use sample values in this public workspace. Receipt drafts stay in this page only; nothing is saved or uploaded. Download your own PDF using the browser’s Save as PDF option.</p>
     <form id="mb-form" autocomplete="off" novalidate>
       <h3>Receipt details</h3>
@@ -114,21 +121,22 @@ export function manualBillingMarkup() {
         <label>Billed to <input name="billedTo" type="text" maxlength="120" placeholder="Enter billed-to name" required></label>
         <label>Invoice number <input name="invoice" type="text" maxlength="40" placeholder="Enter invoice number" required></label>
         <label>Date <input name="date" type="date" required></label>
+        <label>Payment method <select name="paymentMethod" required><option value="">Select a payment method</option><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Card">Card</option></select></label>
       </div>
       <div class="mb-line-head"><h3>Charges</h3><button type="button" id="mb-add">+ Add line item</button></div>
       <div id="mb-lines" class="mb-lines"></div>
       <div class="mb-running"><span>Grand total (INR)</span><strong id="mb-total" aria-live="polite">₹0.00</strong></div>
-      <h3>Clinic footer <span class="small muted">(optional, editable)</span></h3>
+      <h3>Clinic footer <span class="small muted">(prefilled, editable)</span></h3>
       <div class="mb-fields mb-footer-fields">
-        <label>Phone 1 <input name="phone1" type="tel" maxlength="40" placeholder="Enter clinic phone"></label>
-        <label>Phone 2 <input name="phone2" type="tel" maxlength="40" placeholder="Enter another phone"></label>
-        <label>Clinic address <textarea name="address" maxlength="250" rows="2" placeholder="Enter clinic address"></textarea></label>
+        <label>Phone 1 <input name="phone1" type="tel" maxlength="40" value="${CLINIC_CONTACT.phone1}" placeholder="Enter clinic phone"></label>
+        <label>Phone 2 <input name="phone2" type="tel" maxlength="40" value="${CLINIC_CONTACT.phone2}" placeholder="Enter another phone"></label>
+        <label>Clinic address <textarea name="address" maxlength="250" rows="2" placeholder="Enter clinic address">${CLINIC_CONTACT.address}</textarea></label>
       </div>
       <p id="mb-error" role="alert" class="mb-error" hidden></p>
-      <div class="mb-actions"><button type="submit" class="primary">Generate cash receipt →</button><button type="button" id="mb-reset">Clear fields</button></div>
+      <div class="mb-actions"><button type="submit" class="primary">Generate receipt →</button><button type="button" id="mb-reset">Clear fields</button></div>
     </form>
     <section id="mb-preview" class="mb-preview" aria-labelledby="mb-preview-title" hidden>
-      <div class="mb-preview-heading"><div><p class="eyebrow">A4 PRINT PREVIEW</p><h3 id="mb-preview-title" tabindex="-1">Cash receipt preview</h3></div><button type="button" id="mb-print" class="primary">Print / Save as PDF</button></div>
+      <div class="mb-preview-heading"><div><p class="eyebrow">A4 PRINT PREVIEW</p><h3 id="mb-preview-title" tabindex="-1">Receipt preview</h3></div><button type="button" id="mb-print" class="primary">Print / Save as PDF</button></div>
       <div id="mb-document"></div>
     </section>
   </article>`;
@@ -182,7 +190,7 @@ export function mountManualBilling(root) {
     try {
       const values = Object.fromEntries(new FormData(form));
       generated = receiptFrom({...values, items:rows().map(row=>({description:row.querySelector('[data-description]').value, price:row.querySelector('[data-price]').value, qty:row.querySelector('[data-qty]').value}))});
-      showError(''); output.replaceChildren(buildReceipt(generated)); preview.hidden=false;
+      showError(''); output.replaceChildren(buildReceipt(generated)); root.querySelector('#mb-preview-title').textContent = generated.paymentMethod === 'Cash' ? 'Cash receipt preview' : 'Payment receipt preview'; preview.hidden=false;
       root.querySelector('#mb-preview-title').focus(); 
     } catch (err) { invalidate(); showError(err.message); }
   });
