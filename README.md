@@ -1,6 +1,6 @@
 # ELR Polyclinic · Care operations
 
-Private outpatient administrative workspace for ELR Polyclinic, Vijayawada. The interface pairs ELR’s red and indigo identity with a responsive clinic dashboard.
+Separate outpatient administrative sample workspace for ELR Polyclinic, Vijayawada. The interface pairs ELR’s red and indigo identity with a responsive clinic dashboard.
 
 ## Run locally
 
@@ -8,7 +8,7 @@ Requires Node.js 20+ for tests and Python 3 for the local static server.
 
 ```sh
 npm test
-npm run serve
+npm run serve -- --bind 127.0.0.1
 ```
 
 Visit http://localhost:8000. Choose **Use sample account**, then **Open workspace**. Use the **Guide** button for the walkthrough.
@@ -28,7 +28,7 @@ Visit http://localhost:8000. Choose **Use sample account**, then **Open workspac
 
 ## Scope
 
-**Private repository. Do not publish this app to public hosting.** Browser-local sample records and illustrative calculations are intended for workflow review, not clinical documentation, booking confirmation, payment processing, secure authentication, actual care or real patient/employee data. The sample-access screen is not a security boundary. No backend, secrets, external API calls or real customer information are included. Generic WhatsApp drafts open only after a deliberate click; review and select the recipient yourself.
+**Sample workspace, not the live ELR clinic system.** Browser-local sample records and illustrative calculations are intended for workflow review, not clinical documentation, booking confirmation, payment processing, secure authentication, actual care or real patient/employee data. The sample-access screen is not a security boundary. No backend, secrets, external API calls or real customer information are included. Generic WhatsApp drafts open only after a deliberate click; review and select the recipient yourself.
 
 Source identity and clinic service structure: [ELR public website](https://elrpolycliniccom.vercel.app/). Public clinic hours are presented as planning bounds, not guaranteed doctor availability. Verify actual hours with the clinic.
 

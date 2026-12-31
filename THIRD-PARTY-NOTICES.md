@@ -1,7 +1,7 @@
 # Reused components
 
 The workforce and motion components were adapted from the repository owner's
-MIT-licensed [Wardline HMS](https://github.com/Vikram-Pagadala/hospital-management-system). The following notice applies to those reused portions. This does not grant a public license to new private ELR-specific code.
+MIT-licensed [Wardline HMS](https://github.com/Vikram-Pagadala/hospital-management-system). The following notice applies to those reused portions. This does not grant a public license to new ELR-specific code.
 
 MIT License
 
