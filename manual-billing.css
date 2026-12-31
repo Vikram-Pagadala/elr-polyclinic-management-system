@@ -29,3 +29,6 @@
 
 /* Receipt details fit four fields on desktop, two on tablet, one on phone. */
 .mb-fields select{width:100%;min-width:0;min-height:44px}
+
+/* Keep the main billing screen focused on manual receipt generation. */
+.mb-visit-ledger{margin-top:18px;padding:0;overflow:hidden}.mb-visit-ledger summary{cursor:pointer;min-height:48px;padding:16px 20px;font-weight:700;color:var(--text);line-height:1.4}.mb-visit-ledger summary span{font-weight:500;color:var(--muted)}.mb-visit-ledger summary:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}.mb-visit-ledger[open] summary{border-bottom:1px solid var(--line)}.mb-visit-ledger>p{padding:4px 20px 0}.mb-visit-ledger>article.card{margin:12px 14px;background:var(--row-surface);box-shadow:none;border-radius:14px}.mb-visit-ledger>article.card:last-child{margin-bottom:14px}

@@ -65,7 +65,7 @@ test('UI keeps receipt editor separate from saved sample visit ledger and scopes
  assert.doesNotMatch(markup,/name="(?:invoice|billedTo|date)"[^>]*value=/);
  assert.match(markup,/Generate receipt/);assert.match(markup,/Print \/ Save as PDF/);
  const js=readFileSync(new URL('./app.js',import.meta.url),'utf8');
- assert.match(js,/manualBillingMarkup\(\)\+card\('Create sample invoice'/);assert.match(js,/mountManualBilling\(/);
+ assert.match(js,/manualBillingMarkup\(\)\+'<details id="visit-invoice-ledger"/);assert.match(js,/mountManualBilling\(/);
  assert.match(js,/clearManualReceiptPrint\(\);if\(current==='billing'\)\$\('view'\)\.replaceChildren/);
  const css=readFileSync(new URL('./manual-billing.css',import.meta.url),'utf8');
  assert.match(css,/@page mb-receipt\{size:A4 portrait/);assert.match(css,/body\.mb-printing>\*:not\(#mb-print-receipt\)\{display:none!important\}/);
@@ -86,4 +86,12 @@ test('verified clinic footer defaults are rendered as editable fields',()=>{
  assert.ok(markup.includes(CLINIC_CONTACT.address+'</textarea>'));
  assert.ok(!markup.includes('readonly'));
  assert.equal(receiptFrom({...sample(),...CLINIC_CONTACT,phone1:'Edited clinic number'}).phone1,'Edited clinic number');
+});
+
+test('appointment-linked ledger is collapsed by default, separate from manual receipts',()=>{
+ const js=readFileSync(new URL('./app.js',import.meta.url),'utf8');
+ assert.match(js,/manualBillingMarkup\(\)\+'<details id="visit-invoice-ledger" class="card section mb-visit-ledger">/);
+ assert.match(js,/Create appointment-linked invoice/);
+ assert.doesNotMatch(js,/Create sample invoice/);
+ assert.match(js,/if\(ledgerOpen\)\$\('visit-invoice-ledger'\)\.open=true/);
 });
