@@ -1,0 +1,14 @@
+# Walkthrough
+
+1. At the landing screen, click **Use sample account** and then **Open workspace**. Never use real patient data.
+2. The first-visit guide opens automatically; use the **Guide** button in the top bar to replay it.
+3. In **Overview**, select the date range and click **Apply dates**. The **Download appointments CSV** control exports only the filtered sample appointments.
+4. Click **Appointments** in the left/sidebar or bottom navigation. Select a sample patient, clinic service, matching provider, date, start time and duration. Click **Create appointment**.
+5. Click **OPD queue**. Choose **Checked in**, **In consultation**, then **Completed** on a visit card. Scheduled visits may instead be cancelled or marked no-show.
+6. Click **Patients** to see anonymised sample visit history. Click **Labs & referrals** to open request tracking and **Advance status** to progress requests without any actual clinical transmission.
+7. In **Billing**, choose a completed consultation, amount and **Create invoice**. Record a sample partial payment on the invoice.
+8. In **Follow-ups**, choose a completed consultation and date, then **Add follow-up**. Mark completion explicitly.
+9. Open **Inventory** to create and adjust supplies; thresholds calculate automatically.
+10. Choose **Staff & payroll** in navigation and again in its card to open employee, leave, shifts and illustrative salary drafts.
+11. In **Settings**, choose a generic WhatsApp draft; never add patient or staff information. To reset clinic records, click **Reset clinic sample records** and confirm. Staff sample state is separate.
+12. Top-right **System / Light / Dark** toggles appearance. **Ctrl/Cmd+K** opens screen search. **Sign out** closes the sample session without deleting local records.
