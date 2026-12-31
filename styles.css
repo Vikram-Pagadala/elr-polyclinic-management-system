@@ -28,3 +28,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .wf-dialog .wf-form,.wf-dialog .wf-list li{border-color:transparent}
 @media(min-width:768px) and (max-width:1023px){.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:767px){.top{flex-wrap:wrap;gap:4px;align-items:center}.brand{min-width:0;flex:1 1 135px}.top-tools{min-width:0;justify-content:flex-end;flex:1 1 auto}.top-tools button{min-height:44px}.nav-link{flex-basis:76px}.nav-label{overflow-wrap:anywhere}.chart-row{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 24px}.record .row{gap:6px}.record button{min-height:44px}.dialog-head>div{min-width:0}.dialog-head button{flex:none}.landing .welcome h1{font-size:clamp(32px,9vw,46px)}#sidebar{padding-bottom:max(6px,env(safe-area-inset-bottom))}#main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
+
+/* Keep visit metadata separate from status pills, including patient history dialogs. */
+.services span,.badge,.record .badge{display:inline-flex;align-items:center;justify-content:center;line-height:1.35;min-height:28px;max-width:100%;text-align:center;overflow-wrap:anywhere;vertical-align:middle}
+#patient-history .card{display:grid;justify-items:start;gap:8px}
+#patient-history .card small{display:block;max-width:100%;overflow-wrap:anywhere}
+#patient-history .badge.ok{background:color-mix(in srgb,var(--success) 18%,var(--card));color:var(--success)}
