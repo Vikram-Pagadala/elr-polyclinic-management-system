@@ -70,7 +70,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
 case 'status':{const [k,s]=id.split('|');if(['Cancelled','No-show'].includes(s)&&!confirm('Mark sample appointment '+s.toLowerCase()+'?'))return;save(M.transition(state,k,s));break}
 case 'lab-next':save(M.advanceLab(state,id));break;
 case 'follow-done':save(M.finishFollow(state,id));break;
-case 'patient-view':{const p=M.PATIENTS.find(x=>x.id===id);if(!p)throw Error('Sample record not found.');$('patient-history-title').textContent=p.label+' · visit history';const visits=state.appointments.filter(a=>a.patient===id).sort((a,b)=>b.date.localeCompare(a.date)||b.start.localeCompare(a.start));$('patient-history').innerHTML=visits.map(a=>'<article class="card">'+title(a.service)+small(a.date+' · '+a.start+' · '+provider(a.provider))+badge(a.status)+'</article>').join('')||empty;$('patient-dialog').showModal();break}
+case 'patient-view':{const p=M.PATIENTS.find(x=>x.id===id);if(!p)throw Error('Sample record not found.');$('patient-history-title').textContent=p.label+' · visit history';const visits=state.appointments.filter(a=>a.patient===id).sort((a,b)=>b.date.localeCompare(a.date)||b.start.localeCompare(a.start));$('patient-history').innerHTML=visits.map(a=>'<article class="card">'+title(a.service)+small(a.date+' · '+a.start+' · '+provider(a.provider))+badge(a.status,a.status==='Completed'?'ok':'')+'</article>').join('')||empty;$('patient-dialog').showModal();break}
 case 'reset':if(confirm('Reset clinic sample records only? Staff records are separate.'))reset();break;
 case 'open-guide':openGuide();break;
 case 'export':download();break;
