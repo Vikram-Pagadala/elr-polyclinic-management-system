@@ -11,7 +11,7 @@ npm test
 npm run serve -- --bind 127.0.0.1
 ```
 
-Visit http://localhost:8000. Choose **Use sample account**, then **Open workspace**. Use the **Guide** button for the walkthrough.
+Visit http://localhost:8000. Choose **Fill account details**, then **Open sample workspace**. Use the **Guide** button for the walkthrough.
 
 ## Features
 

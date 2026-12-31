@@ -1,6 +1,6 @@
 # Walkthrough
 
-1. At the landing screen, click **Use sample account** and then **Open workspace**. Never use real patient data.
+1. At the landing screen, click **Fill account details** and then **Open sample workspace**. Never use real patient data.
 2. The first-visit guide opens automatically; use the **Guide** button in the top bar to replay it.
 3. In **Overview**, select the date range and click **Apply dates**. The **Download appointments CSV** control exports only the filtered sample appointments.
 4. Click **Appointments** in the left/sidebar or bottom navigation. Select a sample patient, clinic service, matching provider, date, start time and duration. Click **Create appointment**.
