@@ -1,4 +1,5 @@
 import {dateOK} from './model.js';
+import {makeReceiptPDF,receiptFilename} from './receipt-pdf.mjs?v=20270101-share';
 
 const MAX_LINES = 50;
 export const CLINIC_CONTACT = Object.freeze({
@@ -7,6 +8,22 @@ export const CLINIC_CONTACT = Object.freeze({
   address: 'D.No. 10-68, Ballemvari St., Near Alankar Bakery,\nPrasadampadu, Vijayawada - 521108'
 });
 export const PAYMENT_METHODS = Object.freeze(['Cash','UPI','Card']);
+export function normalizePatientPhone(value) {
+  const text=String(value??'').trim();
+  if(!text)return '';
+  if(!/^\+?[\d\s()-]+$/.test(text))throw Error('Enter a valid patient WhatsApp number.');
+  let digits=text.replace(/\D/g,'');
+  if(!text.startsWith('+')) {
+    if(/^\d{10}$/.test(digits))digits='91'+digits;
+    else if(!/^91\d{10}$/.test(digits))throw Error('Use a 10-digit Indian number or include the international +country code.');
+  }
+  if(!/^[1-9]\d{7,14}$/.test(digits)||(digits.startsWith('91')&&!/^91[6-9]\d{9}$/.test(digits)))throw Error('Enter a valid mobile number, including country code if outside India.');
+  return '+'+digits;
+}
+export function patientWhatsAppUrl(value) {
+  const phone=normalizePatientPhone(value);
+  return phone?'https://wa.me/'+phone.slice(1):null;
+}
 const MAX_PRICE = 100_000_000; // paise; ₹10,00,000 per item
 const MAX_TOTAL = 10_000_000_000; // paise; ₹10,00,00,000
 const requiredText = (value, name, max) => {
@@ -50,7 +67,7 @@ export function receiptFrom(input) {
       return {description, price, qty, amount};
     } catch (error) { throw new Error('Item ' + (i + 1) + ': ' + error.message); }
   });
-  return {invoice, billedTo, date: input.date, paymentMethod: input.paymentMethod, phone1: optionalText(input.phone1, 'phone number', 40), phone2: optionalText(input.phone2, 'second phone number', 40), address: optionalText(input.address, 'clinic address', 250), items, total};
+  return {invoice, billedTo, date: input.date, paymentMethod: input.paymentMethod, patientPhone: normalizePatientPhone(input.patientPhone), phone1: optionalText(input.phone1, 'phone number', 40), phone2: optionalText(input.phone2, 'second phone number', 40), address: optionalText(input.address, 'clinic address', 250), items, total};
 }
 const el = (tag, text, cls) => {
   const node = document.createElement(tag);
@@ -71,7 +88,7 @@ export function buildReceipt(receipt) {
   const header = el('header', null, 'mb-receipt-head');
   header.append(logo('mb-logo'), el('h2', receipt.paymentMethod === 'Cash' ? 'Cash Receipt' : 'Payment Receipt'));
   const meta = el('div', null, 'mb-receipt-meta');
-  const who = el('div'); who.append(el('strong', 'BILLED TO: '), el('span', receipt.billedTo));
+  const who = el('div'); who.append(el('strong', 'BILLED TO: '), el('span', receipt.billedTo)); if(receipt.patientPhone)who.append(el('div','Phone: '+receipt.patientPhone,'mb-patient-phone'));
   const details = el('div', null, 'mb-receipt-details');
   const date = receipt.date.split('-').reverse().join('/');
   details.append(el('div', 'Invoice : ' + receipt.invoice), el('div', 'Date: ' + date), el('div', 'Payment: ' + receipt.paymentMethod));
@@ -114,14 +131,15 @@ export function clearManualReceiptPrint() {
 export function manualBillingMarkup() {
   return `<article class="card section mb-card" id="manual-billing">
     <div class="mb-banner"><div><p class="eyebrow">RECEIPT &amp; BILLING</p><h2>Manual billing</h2><p>Enter the invoice details and payment method. Quantities and prices calculate the line amounts and total.</p></div><img src="./receipt-logo.png" alt="ELR Polyclinic" width="150"></div>
-    <p class="small muted">Use sample values in this public workspace. Receipt drafts stay in this page only; nothing is saved or uploaded. Download your own PDF using the browser’s Save as PDF option.</p>
+    <p class="small muted">Use sample values in this public workspace. Receipt drafts stay in this page only; nothing is saved or uploaded. Generate a receipt, download the PDF or open the print dialog. Patient phone is optional for printing and required for WhatsApp sharing.</p>
     <form id="mb-form" autocomplete="off" novalidate>
       <h3>Receipt details</h3>
       <div class="mb-fields">
+        <label>Payment method <select name="paymentMethod" required><option value="">Select a payment method</option><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Card">Card</option></select></label>
         <label>Billed to <input name="billedTo" type="text" maxlength="120" placeholder="Enter billed-to name" required></label>
+        <label>Patient phone / WhatsApp <input name="patientPhone" type="tel" maxlength="25" inputmode="tel" placeholder="10-digit number or +country code"></label>
         <label>Invoice number <input name="invoice" type="text" maxlength="40" placeholder="Enter invoice number" required></label>
         <label>Date <input name="date" type="date" required></label>
-        <label>Payment method <select name="paymentMethod" required><option value="">Select a payment method</option><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Card">Card</option></select></label>
       </div>
       <div class="mb-line-head"><h3>Charges</h3><button type="button" id="mb-add">+ Add line item</button></div>
       <div id="mb-lines" class="mb-lines"></div>
@@ -136,7 +154,8 @@ export function manualBillingMarkup() {
       <div class="mb-actions"><button type="submit" class="primary">Generate receipt →</button><button type="button" id="mb-reset">Clear fields</button></div>
     </form>
     <section id="mb-preview" class="mb-preview" aria-labelledby="mb-preview-title" hidden>
-      <div class="mb-preview-heading"><div><p class="eyebrow">A4 PRINT PREVIEW</p><h3 id="mb-preview-title" tabindex="-1">Receipt preview</h3></div><button type="button" id="mb-print" class="primary">Print / Save as PDF</button></div>
+      <div class="mb-preview-heading"><div><p class="eyebrow">A4 PRINT PREVIEW</p><h3 id="mb-preview-title" tabindex="-1">Receipt preview</h3></div><div class="mb-export-actions"><button type="button" id="mb-download" class="primary" disabled>Download PDF</button><button type="button" id="mb-print">Print / Save as PDF</button></div></div>
+      <div class="mb-share"><div><strong>Share receipt on WhatsApp</strong><p id="mb-share-recipient" class="small muted"></p><p class="small muted">Confirm the intended recipient before sharing. On supported devices, choose WhatsApp in the share sheet, then select the patient. On other devices, Share PDF downloads the file and opens the entered patient chat; attach the file yourself and confirm Send. Nothing is sent automatically.</p></div><div class="mb-export-actions"><button type="button" id="mb-share" disabled>Share PDF via WhatsApp</button><button type="button" id="mb-whatsapp" disabled>Open patient WhatsApp ↗</button></div><p id="mb-share-status" class="small muted" role="status" aria-live="polite"></p></div>
       <div id="mb-document"></div>
     </section>
   </article>`;
@@ -146,9 +165,53 @@ export function mountManualBilling(root) {
   root.dataset.mounted = '1';
   const form = root.querySelector('#mb-form'), lines = root.querySelector('#mb-lines'), add = root.querySelector('#mb-add');
   const preview = root.querySelector('#mb-preview'), output = root.querySelector('#mb-document'), error = root.querySelector('#mb-error');
-  let serial = 0, generated = null;
+  let serial = 0, generated = null, pdfFile = null, pdfRevision = 0;
+  const download = root.querySelector('#mb-download'), share = root.querySelector('#mb-share'), whatsapp = root.querySelector('#mb-whatsapp');
+  const shareStatus = root.querySelector('#mb-share-status'), recipient = root.querySelector('#mb-share-recipient');
+  function updateShareControls() {
+    download.disabled=!pdfFile;
+    share.disabled=!pdfFile||!generated?.patientPhone;
+    whatsapp.disabled=!generated?.patientPhone;
+  }
+  async function preparePDF(receipt,paper,revision) {
+    shareStatus.textContent='Preparing downloadable PDF…';
+    try {
+      const logoImg=paper.querySelector('img'); if(typeof logoImg.decode==='function')await logoImg.decode();
+      const blob=await makeReceiptPDF(receipt,logoImg);
+      if(revision!==pdfRevision||generated!==receipt||!root.isConnected)return;
+      pdfFile=new File([blob],receiptFilename(receipt.invoice),{type:'application/pdf'});
+      shareStatus.textContent=receipt.patientPhone?'PDF ready. Verify the patient number before sharing.':'PDF ready. Enter patient phone to enable WhatsApp sharing.';
+    } catch(err) { if(revision!==pdfRevision||!root.isConnected)return;shareStatus.textContent='Download unavailable. Use Print / Save as PDF instead.'; }
+    updateShareControls();
+  }
+  function savePDF(){
+    if(!pdfFile)return;
+    const url=URL.createObjectURL(pdfFile), link=document.createElement('a');link.href=url;link.download=pdfFile.name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }
+  download.addEventListener('click',savePDF);
+  share.addEventListener('click',async()=>{
+    if(!pdfFile||!generated?.patientPhone)return;
+    // Direct file share requires user selection and confirmation in the OS share sheet.
+    const payload={files:[pdfFile],title:'ELR Polyclinic receipt'};const revision=pdfRevision;
+    try{
+      if(typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&navigator.canShare({files:[pdfFile]})) {
+        await navigator.share(payload);
+        if(revision===pdfRevision)shareStatus.textContent='Share sheet completed; delivery is not confirmed here.';
+      }else{
+        const url=patientWhatsAppUrl(generated.patientPhone);savePDF();if(url)window.open(url,'_blank','noopener,noreferrer');shareStatus.textContent='PDF download and patient chat requested. Attach the PDF in WhatsApp and confirm Send.';
+      }
+    }catch(err){if(revision===pdfRevision&&err?.name!=='AbortError')shareStatus.textContent='File sharing unavailable. Download the PDF and attach it in WhatsApp.';}
+  });
+  whatsapp.addEventListener('click',()=>{
+    if(!generated?.patientPhone)return;
+    const url=patientWhatsAppUrl(generated.patientPhone);
+    if(!url)return;
+    // Only a validated number enters the URL; receipt and medical details do not.
+    window.open(url,'_blank','noopener,noreferrer');
+    shareStatus.textContent='WhatsApp chat opened. Attach the downloaded PDF and confirm Send.';
+  });
   const showError = msg => { error.hidden = !msg; error.textContent = msg || ''; };
-  function invalidate() { generated = null; preview.hidden = true; output.replaceChildren(); clearManualReceiptPrint(); showError(''); }
+  function invalidate() { generated = null; pdfFile=null; pdfRevision++; preview.hidden = true; output.replaceChildren(); clearManualReceiptPrint(); shareStatus.textContent=''; recipient.textContent=''; updateShareControls(); showError(''); }
   const rows = () => [...lines.querySelectorAll('.mb-line')];
   function recalc() {
     let total = 0, valid = true;
@@ -190,7 +253,7 @@ export function mountManualBilling(root) {
     try {
       const values = Object.fromEntries(new FormData(form));
       generated = receiptFrom({...values, items:rows().map(row=>({description:row.querySelector('[data-description]').value, price:row.querySelector('[data-price]').value, qty:row.querySelector('[data-qty]').value}))});
-      showError(''); output.replaceChildren(buildReceipt(generated)); root.querySelector('#mb-preview-title').textContent = generated.paymentMethod === 'Cash' ? 'Cash receipt preview' : 'Payment receipt preview'; preview.hidden=false;
+      showError(''); pdfFile=null; const revision=++pdfRevision;const paper=buildReceipt(generated);output.replaceChildren(paper);recipient.textContent=generated.patientPhone?'Patient WhatsApp: '+generated.patientPhone:'Enter the patient phone before sharing.';updateShareControls();preparePDF(generated,paper,revision);root.querySelector('#mb-preview-title').textContent = generated.paymentMethod === 'Cash' ? 'Cash receipt preview' : 'Payment receipt preview'; preview.hidden=false;
       root.querySelector('#mb-preview-title').focus(); 
     } catch (err) { invalidate(); showError(err.message); }
   });

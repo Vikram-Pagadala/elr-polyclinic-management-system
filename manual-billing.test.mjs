@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parsePrice,parseQty,lineAmount,receiptFrom,formatINR,buildReceipt,manualBillingMarkup,CLINIC_CONTACT,PAYMENT_METHODS} from './manual-billing.mjs';
+import {parsePrice,parseQty,lineAmount,receiptFrom,formatINR,buildReceipt,manualBillingMarkup,CLINIC_CONTACT,PAYMENT_METHODS,normalizePatientPhone,patientWhatsAppUrl} from './manual-billing.mjs';
 import {readFileSync} from 'node:fs';
 const sample = () => ({
  invoice:'000042',date:'2027-01-01',billedTo:'Sample Customer',paymentMethod:'Cash',phone1:'',phone2:'',address:'',
@@ -94,4 +94,26 @@ test('appointment-linked ledger is collapsed by default, separate from manual re
  assert.match(js,/Create appointment-linked invoice/);
  assert.doesNotMatch(js,/Create sample invoice/);
  assert.match(js,/if\(ledgerOpen\)\$\('visit-invoice-ledger'\)\.open=true/);
+});
+
+test('patient number is optional, normalized and securely routed to WhatsApp',()=>{
+ assert.equal(normalizePatientPhone(''), '');
+ const india='6'+'0'.repeat(9);
+ assert.equal(normalizePatientPhone(india),'+91'+india);
+ assert.equal(normalizePatientPhone('+91 '+india),'+91'+india);
+ assert.equal(normalizePatientPhone('+1 (202) 555-0100'),'+12025550100');
+ for(const invalid of ['123','0000000000','+91 0000000000','+abc','1234567890?text=secret','+1 202 555 0100/evil'])assert.throws(()=>normalizePatientPhone(invalid));
+ assert.equal(patientWhatsAppUrl(''),null);
+ assert.equal(patientWhatsAppUrl('+1 (202) 555-0100'),'https://wa.me/12025550100');
+ assert.equal(receiptFrom({...sample(),patientPhone:'+1 (202) 555-0100'}).patientPhone,'+12025550100');
+ assert.equal(receiptFrom(sample()).patientPhone,'');
+});
+test('payment mode is the first receipt field and share controls require an explicit click',()=>{
+ const markup=manualBillingMarkup();
+ assert.ok(markup.indexOf('name="paymentMethod"')<markup.indexOf('name="billedTo"'));
+ assert.match(markup,/name="patientPhone" type="tel"/);
+ assert.match(markup,/id="mb-download" class="primary" disabled/);
+ assert.match(markup,/id="mb-share" disabled/);
+ assert.match(markup,/id="mb-whatsapp" disabled/);
+ assert.match(markup,/Nothing is sent automatically/);
 });

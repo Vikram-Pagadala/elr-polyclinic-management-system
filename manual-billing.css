@@ -32,3 +32,9 @@
 
 /* Keep the main billing screen focused on manual receipt generation. */
 .mb-visit-ledger{margin-top:18px;padding:0;overflow:hidden}.mb-visit-ledger summary{cursor:pointer;min-height:48px;padding:16px 20px;font-weight:700;color:var(--text);line-height:1.4}.mb-visit-ledger summary span{font-weight:500;color:var(--muted)}.mb-visit-ledger summary:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}.mb-visit-ledger[open] summary{border-bottom:1px solid var(--line)}.mb-visit-ledger>p{padding:4px 20px 0}.mb-visit-ledger>article.card{margin:12px 14px;background:var(--row-surface);box-shadow:none;border-radius:14px}.mb-visit-ledger>article.card:last-child{margin-bottom:14px}
+/* Payment is first on the left; patient contact stays within the receipt editor. */
+#mb-form>.mb-fields:not(.mb-footer-fields){grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr)}
+.mb-patient-phone{margin-top:4px;font-size:.93em;font-weight:500}
+.mb-export-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mb-share{padding:16px;background:var(--row-surface);border-radius:14px;margin:0 0 18px;display:grid;gap:8px}.mb-share p{margin:5px 0}.mb-share-status{overflow-wrap:anywhere}.mb-share button{min-height:44px}
+@media(max-width:1023px){#mb-form>.mb-fields:not(.mb-footer-fields){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){#mb-form>.mb-fields:not(.mb-footer-fields){grid-template-columns:minmax(0,1fr)}.mb-export-actions,.mb-export-actions button{width:100%}.mb-share{padding:13px}}
